@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TaskZen – Student Focus & Productivity</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --secondary: #7C3AED;
+            --bg-light: #FFFFFF;
+            --bg-dark: #0F172A;
+            --text-light: #0F172A;
+            --text-dark: #F8FAFC;
+            --subtext-light: #475569;
+            --subtext-dark: #94A3B8;
+            --card-light: #F8FAFC;
+            --card-dark: #1E293B;
+            --border-light: #E2E8F0;
+            --border-dark: #334155;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
+            --radius-card: 20px;
+            --radius-element: 14px;
+        }
+
+        body {
+            background: var(--bg-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile frame */
+        .phone-mock {
+            width: 390px;
+            max-width: 100%;
+            height: 780px;
+            background: var(--bg-light);
+            border-radius: 44px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12), 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 16px auto;
+        }
+
+        .app-screen {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-light);
+        }
+
+        /* Status bar placeholder */
+        .status-bar {
+            padding: 14px 20px 8px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        /* Header */
+        .header {
+            padding: 8px 20px 12px;
+        }
+
+        .greeting {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-light);
+        }
+
+        .date {
+            font-size: 15px;
+            color: var(--subtext-light);
+            margin-top: 2px;
+            font-weight: 400;
+        }
+
+        /* Content area */
+        .content {
+            flex: 1;
+            padding: 0 16px 8px;
+            overflow-y: auto;
+        }
+
+        /* Quick stats row */
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+
+        .stat-card {
+            background: var(--card-light);
+            padding: 14px 16px;
+            border-radius: var(--radius-element);
+            flex: 1;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--subtext-light);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .streak-badge {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Section headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 24px 0 12px;
+        }
+
+        .section-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .section-link {
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Task items */
+        .task-item {
+            background: var(--card-light);
+            border-radius: var(--radius-element);
+            padding: 16px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease;
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 8px;
+            border: 2px solid #CBD5E1;
+            margin-right: 14px;
+            background: white;
+        }
+
+        .task-checkbox.completed {
+            background: var(--primary);
+            border-color: var(--primary);
+            position: relative;
+        }
+
+        .task-checkbox.completed::after {
+            content: "✓";
+            color: white;
+            font-size: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-weight: bold;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .task-priority {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+        }
+
+        .priority-high { color: var(--danger); }
+        .priority-med { color: var(--warning); }
+        .priority-low { color: var(--success); }
+
+        .task-due {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--subtext-light);
+        }
+
+        .subject-tag {
+            background: #EEF2FF;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Focus timer card */
+        .focus-card {
+            background: linear-gradient(145deg, #ffffff 0%, #F9FAFB 100%);
+            border-radius: var(--radius-card);
+            padding: 24px 20px;
+            margin: 24px 0 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(79, 70, 229, 0.08);
+        }
+
+        .timer-display {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 100px;
+            background: conic-gradient(var(--primary) 0deg, #E0E7FF 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .timer-inner {
+            width: 130px;
+            height: 130px;
+            background: white;
+            border-radius: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .timer-time {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-light);
+            letter-spacing: 1px;
+        }
+
+        .timer-label {
+            font-size: 13px;
+            color: var(--subtext-light);
+            margin-top: 2px;
+        }
+
+        .timer-modes {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 16px 0 20px;
+        }
+
+        .mode-btn {
+            padding: 8px 18px;
+            border-radius: 40px;
+            background: #F1F5F9;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--subtext-light);
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .timer-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .control-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+            color: var(--text-light);
+        }
+
+        .play-btn {
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25);
+        }
+
+        /* Quote card */
+        .quote-card {
+            background: #EEF2FF;
+            padding: 18px 20px;
+            border-radius: var(--radius-card);
+            margin: 8px 0 24px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .quote-text {
+            font-size: 16px;
+            font-style: italic;
+            color: var(--text-light);
+            line-height: 1.4;
+            font-weight: 450;
+        }
+
+        .quote-author {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--subtext-light);
+        }
+
+        /* Progress chart mini */
+        .progress-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--card-light);
+            padding: 18px 20px;
+            border-radius: var(--radius-card);
+            margin: 16px 0 8px;
+        }
+
+        .progress-ring {
+            width: 70px;
+            height: 70px;
+            border-radius: 50px;
+            background: conic-gradient(var(--primary) 0deg 234deg, #E2E8F0 234deg 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-inner {
+            width: 54px;
+            height: 54px;
+            background: white;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-light);
+        }
+
+        .progress-stats {
+            flex: 1;
+        }
+
+        .progress-label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-light);
+        }
+
+        .bar-container {
+            background: #E2E8F0;
+            height: 8px;
+            border-radius: 10px;
+            margin: 8px 0;
+        }
+
+        .bar-fill {
+            width: 65%;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* Bottom navigation */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 20px 24px;
+            border-top: 1px solid var(--border-light);
+            background: var(--bg-light);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--subtext-light);
+            font-size: 12px;
+            transition: color 0.1s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            font-weight: 300;
+        }
+
+        /* Premium badge */
+        .premium-chip {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            color: #92400E;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        /* Utility */
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mt-2 { margin-top: 8px; }
+        .mb-1 { margin-bottom: 4px; }
+        .text-small { font-size: 13px; }
+        .text-primary { color: var(--primary); }
+        .font-semibold { font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="phone-mock">
+    <div class="app-screen">
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span>9:41</span>
+            <span class="flex-row">
+                <span style="margin-right: 6px;">📶</span>
+                <span>🔋</span>
+            </span>
+        </div>
+
+        <!-- Home Dashboard Content -->
+        <div class="content">
+            <!-- Header -->
+            <div class="header">
+                <div class="greeting">Hello, Alex 👋</div>
+                <div class="date">Thursday, April 16 • Morning</div>
+            </div>
+
+            <!-- Stats cards: Streak & Focus time -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">🔥 Streak</div>
+                    <div class="stat-value">12</div>
+                    <div class="flex-row mt-2">
+                        <span class="streak-badge">+2 days</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">⏱️ Today's focus</div>
+                    <div class="stat-value">85</div>
+                    <div class="text-small" style="color: var(--subtext-light);">minutes</div>
+                </div>
+            </div>
+
+            <!-- Today's Focus Section -->
+            <div class="section-header">
+                <h3>📋 Today's Focus</h3>
+                <span class="section-link">View all</span>
+            </div>
+
+            <!-- Task 1 (high) -->
+            <div class="task-item">
+                <div class="task-checkbox"></div>
+                <div class="task-content">
+                    <div class="task-title">Complete calculus assignment</div>
+                    <div class="task-meta">
+                        <span class="task-priority priority-high">🔴 High</span>
+                        <span class="task-due">📅 11:59 PM</span>
+                        <span class="subject-tag">📐 Math</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task 2 (medium) -->
+            <div class="task-item">
+                <div class="task-checkbox completed"></div>
+                <div class="task-content">
+                    <div class="task-title" style="text-decoration: line-through; opacity: 0.7;">Read physics ch. 5</div>
+                    <div class="task-meta">
+                        <span class="task-priority priority-med">🟡 Medium</span>
+                        <span class="task-due">📅 Tomorrow</span>
+                        <span class="subject-tag">⚛️ Physics</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task 3 (low) -->
+            <div class="task-item">
+                <div class="task-checkbox"></div>
+                <div class="task-content">
+                    <div class="task-title">Write essay outline</div>
+                    <div class="task-meta">
+                        <span class="task-priority priority-low">🟢 Low</span>
+                        <span class="task-due">📅 Apr 18</span>
+                        <span class="subject-tag">📖 Literature</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add task quick action -->
+            <div style="margin: 8px 0 0 4px;">
+                <span style="color: var(--primary); font-weight: 500; font-size: 14px;">+ Add a task</span>
+            </div>
+
+            <!-- Focus Timer Widget (Pomodoro) -->
+            <div class="focus-card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <h3 style="font-weight: 600; font-size: 16px;">🧘 Focus Mode</h3>
+                    <span style="color: var(--primary); font-size: 13px;">Link task</span>
+                </div>
+
+                <div class="timer-display">
+                    <div class="timer-circle" style="background: conic-gradient(#4F46E5 0deg 180deg, #E0E7FF 180deg 360deg);">
+                        <div class="timer-inner">
+                            <span class="timer-time">12:30</span>
+                            <span class="timer-label">remaining</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timer-modes">
+                    <span class="mode-btn active">Pomodoro</span>
+                    <span class="mode-btn">Short Break</span>
+                    <span class="mode-btn">Long Break</span>
+                </div>
+
+                <div class="timer-controls">
+                    <div class="control-btn">⟲</div>
+                    <div class="control-btn play-btn">▶</div>
+                    <div class="control-btn">✓</div>
+                </div>
+                <div style="text-align: center; margin-top: 14px; font-size: 13px; color: var(--subtext-light);">
+                    Session: 2/4 • +25 XP upcoming
+                </div>
+            </div>
+
+            <!-- Motivational Quote -->
+            <div class="quote-card">
+                <div class="quote-text">"The secret of getting ahead is getting started."</div>
+                <div class="quote-author">— Mark Twain</div>
+            </div>
+
+            <!-- Weekly Progress + Consistency -->
+            <div class="progress-row">
+                <div class="progress-ring">
+                    <div class="progress-inner">65%</div>
+                </div>
+                <div class="progress-stats">
+                    <div class="progress-label">📊 Weekly progress</div>
+                    <div class="bar-container">
+                        <div class="bar-fill"></div>
+                    </div>
+                    <div class="flex-row" style="justify-content: space-between;">
+                        <span class="text-small" style="color: var(--subtext-light);">Consistency 82%</span>
+                        <span class="text-small text-primary font-semibold">+12% vs last week</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject breakdown (mini) -->
+            <div style="margin: 20px 0 12px;">
+                <div class="section-header" style="margin-top: 4px;">
+                    <h3>📚 Subject breakdown</h3>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <span style="background: #EEF2FF; padding: 8px 14px; border-radius: 30px; font-size: 13px;">📐 Math 4.2h</span>
+                    <span style="background: #E0E7FF; padding: 8px 14px; border-radius: 30px; font-size: 13px;">⚛️ Physics 2.8h</span>
+                    <span style="background: #F1F5F9; padding: 8px 14px; border-radius: 30px; font-size: 13px;">📖 Lit 1.5h</span>
+                </div>
+            </div>
+
+            <!-- Insight / Suggestion -->
+            <div style="background: #F8FAFC; padding: 16px; border-radius: 18px; margin: 16px 0 24px;">
+                <div class="flex-row">
+                    <span style="font-size: 20px; margin-right: 10px;">💡</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Insight</div>
+                        <div style="color: var(--subtext-light); font-size: 14px;">You're most focused between 10am–12pm. Schedule deep work then.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!--
